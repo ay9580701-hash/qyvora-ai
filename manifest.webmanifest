@@ -1,0 +1,13 @@
+{
+  "name": "QYVORA AI",
+  "short_name": "QYVORA",
+  "description": "Chat, writing, coding, study, translation and media tools.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6fb",
+  "theme_color": "#4b3fd1",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

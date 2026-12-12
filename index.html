@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#4b3fd1">
+  <meta name="description" content="QYVORA AI — chat, writing, coding, study, translation, PDF, photo and video tools.">
+  <title>QYVORA AI</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    :root{--bg:#f5f6fb;--panel:#fff;--ink:#17182e;--muted:#74778f;--line:#e4e5ef;--brand:#4b3fd1;--gold:#f2a51a}
+    :root[data-theme="dark"]{--bg:#111225;--panel:#1b1d38;--ink:#f2f3ff;--muted:#aaaed0;--line:#34375e}
+    *{box-sizing:border-box}
+    body{margin:0;font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .app{min-height:100vh;display:grid;grid-template-columns:240px minmax(0,1fr)}
+    aside{position:sticky;top:0;height:100vh;padding:18px 12px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
+    .brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;padding:8px 10px 18px}
+    .brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6358df,#352b9d);display:grid;place-items:center;color:#fff}
+    aside button{border:0;border-radius:11px;padding:10px 12px;background:transparent;color:var(--ink);text-align:left}
+    aside button:hover{background:var(--bg)}aside button.active{background:var(--brand);color:#fff}
+    .aside-bottom{margin-top:auto}.aside-bottom select{width:100%;margin-top:7px}
+    select,input,textarea{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:10px 12px}
+    main{width:min(100%,960px);margin:0 auto;padding:28px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .global-actions{position:sticky;top:0;z-index:10;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:6px 0 10px;background:var(--bg)}
+    #language{max-width:180px;padding:9px}
+    .topbar h1{margin:0;font-size:24px}.icon-btn{border:1px solid var(--line);width:42px;height:42px;border-radius:12px}
+    .hero{display:flex;justify-content:space-between;align-items:center;gap:18px;background:linear-gradient(120deg,#1a1949,#5b4fcf);color:#fff;border-radius:20px;padding:24px;margin-bottom:18px}
+    .hero h2{margin:0 0 4px;font-size:24px}.hero p{margin:0;opacity:.78}
+    .primary{border:0;border-radius:12px;padding:11px 16px;background:var(--gold);color:#17182e;font-weight:800}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+    .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.stat b{display:block;font-size:28px}
+    .section-title{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 9px}
+    .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .tool{min-height:112px;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px;text-align:left;color:var(--ink);font-weight:700}
+    .tool:hover{border-color:var(--brand);transform:translateY(-2px)}.tool i{display:block;font-style:normal;font-size:26px;margin-bottom:8px}
+    .workspace{display:none}.workspace.active{display:block}
+    .chat{height:calc(100vh - 150px);display:flex;flex-direction:column}.messages{flex:1;overflow:auto;padding:4px 2px}
+    .message{max-width:82%;margin:10px 0;padding:12px 15px;border-radius:16px;white-space:pre-wrap}.message.user{margin-left:auto;background:var(--brand);color:#fff;border-bottom-right-radius:4px}.message.ai{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+    .composer{display:flex;gap:8px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+    .composer textarea{flex:1;resize:none;border:0;min-height:50px;outline:none}.composer button{align-self:flex-end}
+    .editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+    textarea.full{min-height:240px}.output{min-height:240px;white-space:pre-wrap}
+    .actions{display:flex;gap:8px;margin-top:10px}.secondary{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+    input[type=file]{width:100%;margin-bottom:10px}canvas,video{max-width:100%;border-radius:12px}
+    .controls{display:flex;flex-wrap:wrap;gap:8px}.controls label{display:flex;align-items:center;gap:6px}.controls input[type=range]{width:110px}
+    .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#17182e;color:#fff;padding:10px 16px;border-radius:10px;display:none}
+    #install{border:0;border-radius:11px;padding:10px 13px;margin-left:8px;background:var(--gold);color:#17182e;font-weight:800;white-space:nowrap}
+    .command-tools{display:flex;gap:8px;align-items:center;margin:8px 0 12px}.command-tools input{flex:1;min-width:0}
+    .commands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    .command{border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--ink);padding:12px;text-align:left}
+    .command:hover{border-color:var(--brand)}.command small{display:block;color:var(--muted);margin-top:3px}
+    @media(max-width:780px){.app{grid-template-columns:1fr}.brand{padding:8px}.brand span:last-child{display:none}aside{position:fixed;z-index:20;bottom:0;top:auto;height:62px;width:100%;padding:6px 8px;flex-direction:row;overflow-x:auto;border-right:0;border-top:1px solid var(--line)}aside button{min-width:58px;text-align:center;padding:8px 5px;font-size:11px}.brand,.aside-bottom{display:none}main{padding:18px 14px 82px}.hero{padding:20px}.hero p{display:none}.stats{grid-template-columns:repeat(3,1fr)}.tools{grid-template-columns:repeat(2,1fr)}.commands{grid-template-columns:repeat(2,minmax(0,1fr))}.editor-grid{grid-template-columns:1fr}.chat{height:calc(100vh - 170px)}.topbar h1{font-size:21px}.message{max-width:90%}#install{font-size:12px;padding:9px 10px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="brand-mark">Q</div><span>QYVORA</span></div>
+    <button class="active" data-view="dashboard">⌂<br><small data-i18n="dashboard">Dashboard</small></button>
+    <button data-view="chat">✦<br><small data-i18n="chat">AI Chat</small></button>
+    <button data-view="writer">✍<br><small data-i18n="writer">Writer</small></button>
+    <button data-view="coding">⌘<br><small data-i18n="coding">Coding</small></button>
+    <button data-view="study">▤<br><small data-i18n="study">Study</small></button>
+    <button data-view="translate">A↔<br><small data-i18n="translate">Translate</small></button>
+    <button data-view="pdf">PDF<br><small data-i18n="pdf">PDF</small></button>
+    <button data-view="photo">◫<br><small data-i18n="photo">Photo</small></button>
+    <button data-view="video">▶<br><small data-i18n="video">Video</small></button>
+    <div class="aside-bottom">
+      <select id="theme" aria-label="Theme"><option value="light">Light theme</option><option value="dark">Dark theme</option></select>
+    </div>
+  </aside>
+  <main>
+    <div class="global-actions"><select id="language" aria-label="App language"></select><button id="install" type="button">⬇ <span data-i18n="install">Install app</span></button></div>
+    <section id="dashboard" class="workspace active">
+      <div class="topbar"><h1 data-i18n="dashboard">Dashboard</h1><button class="icon-btn" id="themeIcon" aria-label="Theme change">◐</button></div>
+      <div class="hero"><div><h2 id="greeting"></h2><p id="today"></p></div><button class="primary" data-open="chat" data-i18n="startChat">AI Chat shuru karein</button></div>
+      <div class="stats"><div class="stat"><b id="requestCount">0</b><span data-i18n="requests">AI requests</span></div><div class="stat"><b>8</b><span data-i18n="tools">Tools</span></div><div class="stat"><b id="savedCount">0</b><span data-i18n="saved">Saved items</span></div></div>
+      <div class="section-title" data-i18n="popular">Popular tools</div>
+      <div class="tools">
+        <button class="tool" data-open="chat"><i>✦</i><span data-i18n="chat">AI Chat</span></button><button class="tool" data-open="writer"><i>✍</i><span data-i18n="writer">AI Writer</span></button>
+        <button class="tool" data-open="coding"><i>⌘</i><span data-i18n="coding">Coding</span></button><button class="tool" data-open="study"><i>▤</i><span data-i18n="studyMath">Study & Math</span></button>
+        <button class="tool" data-open="translate"><i>A↔</i><span data-i18n="translator">Translator</span></button><button class="tool" data-open="pdf"><i>PDF</i><span data-i18n="pdfSummary">PDF Summary</span></button>
+        <button class="tool" data-open="photo"><i>◫</i><span data-i18n="photoEditor">Photo Editor</span></button><button class="tool" data-open="video"><i>▶</i><span data-i18n="videoEditor">Video Editor</span></button>
+      </div>
+      <div class="section-title" data-i18n="quick">Quick commands</div>
+      <div class="command-tools"><input id="commandSearch" type="search" placeholder="Command dhoondhein..." data-i18n-placeholder="search" aria-label="Search commands"></div>
+      <div class="commands" id="commands"></div>
+    </section>
+
+    <section id="chat" class="workspace"><div class="topbar"><h1 data-i18n="chat">AI Chat</h1></div><div class="chat"><div class="messages" id="messages"></div><div class="composer"><textarea id="chatInput" placeholder="QYVORA se poochhiye..." data-i18n-placeholder="chatPlaceholder" aria-label="Message"></textarea><button class="primary" id="chatSend" data-i18n="send">Bhejein</button></div></div></section>
+    <section id="writer" class="workspace"><div class="topbar"><h1 data-i18n="writer">AI Writer</h1></div><div class="editor-grid"><div class="card"><label data-i18n="writePrompt">Likhiye ki kya banana hai</label><textarea class="full" id="writerInput" placeholder="Professional email, application, article..."></textarea><div class="actions"><button class="primary" data-generate="writer" data-i18n="generate">Generate</button></div></div><div class="card"><label data-i18n="result">Result</label><div class="output" id="writerOutput">Result yahaan dikhega.</div></div></div></section>
+    <section id="coding" class="workspace"><div class="topbar"><h1 data-i18n="coding">Coding</h1></div><div class="editor-grid"><div class="card"><textarea class="full" id="codeInput" placeholder="Code likhein ya error paste karein..."></textarea><div class="actions"><button class="primary" data-generate="coding" data-i18n="explainFix">Explain / Fix</button></div></div><div class="card"><div class="output" id="codeOutput">Solution yahaan dikhega.</div></div></div></section>
+    <section id="study" class="workspace"><div class="topbar"><h1 data-i18n="studyMath">Study & Math</h1></div><div class="editor-grid"><div class="card"><textarea class="full" id="studyInput" placeholder="Topic, question ya maths problem..."></textarea><div class="actions"><button class="primary" data-generate="study" data-i18n="explain">Samjhaayein</button></div></div><div class="card"><div class="output" id="studyOutput">Step-by-step explanation yahaan dikhega.</div></div></div></section>
+    <section id="translate" class="workspace"><div class="topbar"><h1 data-i18n="translator">Translator</h1></div><div class="editor-grid"><div class="card"><textarea class="full" id="translateInput" placeholder="Translate karne wala text..."></textarea><select id="targetLang" style="margin-bottom:8px"></select><button class="primary" data-generate="translate" data-i18n="translateAction">Translate</button></div><div class="card"><div class="output" id="translateOutput">Translation yahaan dikhega.</div></div></div></section>
+    <section id="pdf" class="workspace"><div class="topbar"><h1 data-i18n="pdfSummary">PDF Summary</h1></div><div class="editor-grid"><div class="card"><input type="file" id="pdfFile" accept="application/pdf"><textarea class="full" id="pdfInput" placeholder="PDF ka summary ya sawaal..."></textarea><button class="primary" id="pdfRun" data-i18n="readPdf">Read PDF</button></div><div class="card"><div class="output" id="pdfOutput">PDF summary yahaan dikhega.</div></div></div></section>
+    <section id="photo" class="workspace"><div class="topbar"><h1 data-i18n="photoEditor">Photo Editor</h1></div><div class="card"><input type="file" id="photoFile" accept="image/*"><div class="controls"><label>Brightness <input id="brightness" type="range" min="50" max="150" value="100"></label><label>Contrast <input id="contrast" type="range" min="50" max="150" value="100"></label><label>Rotate <button id="rotate" class="secondary" type="button">90°</button></label><button id="downloadPhoto" class="primary" data-i18n="saveJpg">Save JPG</button></div><canvas id="photoCanvas"></canvas></div></section>
+    <section id="video" class="workspace"><div class="topbar"><h1 data-i18n="videoEditor">Video Editor</h1></div><div class="card"><input type="file" id="videoFile" accept="video/*"><video id="videoPreview" controls></video><div class="controls"><label>Start <input id="startTime" type="number" min="0" value="0"></label><label>End <input id="endTime" type="number" min="0" value="10"></label><label>Speed <select id="videoSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><button id="previewTrim" class="secondary" data-i18n="previewRange">Preview range</button></div></div></section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const LANGUAGES=[
+  ["hinglish","Hinglish","Hinglish"],["en","English","English"],["hi","हिन्दी","Hindi"],["ur","اردو","Urdu"],["bn","বাংলা","Bengali"],["ta","தமிழ்","Tamil"],["te","తెలుగు","Telugu"],["mr","मराठी","Marathi"],["gu","ગુજરાતી","Gujarati"],["pa","ਪੰਜਾਬੀ","Punjabi"],["kn","ಕನ್ನಡ","Kannada"],["ml","മലയാളം","Malayalam"],["or","ଓଡ଼ିଆ","Odia"],["ne","नेपाली","Nepali"],["es","Español","Spanish"],["fr","Français","French"],["de","Deutsch","German"],["ar","العربية","Arabic"],["ja","日本語","Japanese"],["ko","한국어","Korean"]
+];
+const UI_KEYS=["dashboard","chat","writer","coding","study","translate","pdf","photo","video","install","popular","quick","search","send","generate","startChat","requests","tools","saved","result"];
+const UI_WORDS={
+  hinglish:["Dashboard","AI Chat","Writer","Coding","Study","Translate","PDF","Photo","Video","App install karein","Popular tools","Quick commands","Command dhoondhein...","Bhejein","Generate","AI Chat shuru karein","AI requests","Tools","Saved items","Result"],
+  en:["Dashboard","AI Chat","Writer","Coding","Study","Translate","PDF","Photo","Video","Install app","Popular tools","Quick commands","Search commands...","Send","Generate","Start AI chat","AI requests","Tools","Saved items","Result"],
+  hi:["डैशबोर्ड","AI चैट","लेखन","कोडिंग","पढ़ाई","अनुवाद","PDF","फ़ोटो","वीडियो","ऐप इंस्टॉल करें","लोकप्रिय टूल","त्वरित कमांड","कमांड खोजें...","भेजें","बनाएँ","AI चैट शुरू करें","AI अनुरोध","टूल","सहेजे गए आइटम","परिणाम"],
+  ur:["ڈیش بورڈ","AI چیٹ","تحریر","کوڈنگ","مطالعہ","ترجمہ","PDF","تصویر","ویڈیو","ایپ انسٹال کریں","مقبول ٹولز","فوری کمانڈز","کمانڈ تلاش کریں...","بھیجیں","بنائیں","AI چیٹ شروع کریں","AI درخواستیں","ٹولز","محفوظ آئٹمز","نتیجہ"],
+  bn:["ড্যাশবোর্ড","AI চ্যাট","লেখা","কোডিং","পড়াশোনা","অনুবাদ","PDF","ছবি","ভিডিও","অ্যাপ ইনস্টল করুন","জনপ্রিয় টুল","দ্রুত কমান্ড","কমান্ড খুঁজুন...","পাঠান","তৈরি করুন","AI চ্যাট শুরু করুন","AI অনুরোধ","টুল","সংরক্ষিত আইটেম","ফলাফল"],
+  ta:["டாஷ்போர்டு","AI அரட்டை","எழுத்து","கோடிங்","படிப்பு","மொழிபெயர்ப்பு","PDF","புகைப்படம்","வீடியோ","ஆப்பை நிறுவு","பிரபலமான கருவிகள்","விரைவு கட்டளைகள்","கட்டளைகளைத் தேடு...","அனுப்பு","உருவாக்கு","AI அரட்டையைத் தொடங்கு","AI கோரிக்கைகள்","கருவிகள்","சேமித்தவை","முடிவு"],
+  te:["డాష్‌బోర్డ్","AI చాట్","రచన","కోడింగ్","చదువు","అనువాదం","PDF","ఫోటో","వీడియో","యాప్ ఇన్‌స్టాల్ చేయండి","ప్రసిద్ధ సాధనాలు","త్వరిత కమాండ్లు","కమాండ్లను వెతకండి...","పంపండి","రూపొందించండి","AI చాట్ ప్రారంభించండి","AI అభ్యర్థనలు","సాధనాలు","సేవ్ చేసినవి","ఫలితం"],
+  mr:["डॅशबोर्ड","AI चॅट","लेखन","कोडिंग","अभ्यास","भाषांतर","PDF","फोटो","व्हिडिओ","अॅप इन्स्टॉल करा","लोकप्रिय साधने","जलद कमांड","कमांड शोधा...","पाठवा","तयार करा","AI चॅट सुरू करा","AI विनंत्या","साधने","जतन केलेले","निकाल"],
+  gu:["ડેશબોર્ડ","AI ચેટ","લેખન","કોડિંગ","અભ્યાસ","અનુવાદ","PDF","ફોટો","વિડિયો","એપ ઇન્સ્ટોલ કરો","લોકપ્રિય સાધનો","ઝડપી કમાન્ડ","કમાન્ડ શોધો...","મોકલો","બનાવો","AI ચેટ શરૂ કરો","AI વિનંતીઓ","સાધનો","સાચવેલા","પરિણામ"],
+  pa:["ਡੈਸ਼ਬੋਰਡ","AI ਚੈਟ","ਲਿਖਤ","ਕੋਡਿੰਗ","ਪੜ੍ਹਾਈ","ਅਨੁਵਾਦ","PDF","ਫੋਟੋ","ਵੀਡੀਓ","ਐਪ ਇੰਸਟਾਲ ਕਰੋ","ਪ੍ਰਸਿੱਧ ਟੂਲ","ਤੇਜ਼ ਕਮਾਂਡ","ਕਮਾਂਡ ਲੱਭੋ...","ਭੇਜੋ","ਬਣਾਓ","AI ਚੈਟ ਸ਼ੁਰੂ ਕਰੋ","AI ਬੇਨਤੀਆਂ","ਟੂਲ","ਸੰਭਾਲੇ ਆਈਟਮ","ਨਤੀਜਾ"],
+  kn:["ಡ್ಯಾಶ್‌ಬೋರ್ಡ್","AI ಚಾಟ್","ಬರವಣಿಗೆ","ಕೋಡಿಂಗ್","ಅಧ್ಯಯನ","ಅನುವಾದ","PDF","ಫೋಟೋ","ವೀಡಿಯೊ","ಆ್ಯಪ್ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ","ಜನಪ್ರಿಯ ಪರಿಕರಗಳು","ತ್ವರಿತ ಕಮಾಂಡ್‌ಗಳು","ಕಮಾಂಡ್ ಹುಡುಕಿ...","ಕಳುಹಿಸಿ","ರಚಿಸಿ","AI ಚಾಟ್ ಪ್ರಾರಂಭಿಸಿ","AI ವಿನಂತಿಗಳು","ಪರಿಕರಗಳು","ಉಳಿಸಿದವು","ಫಲಿತಾಂಶ"],
+  ml:["ഡാഷ്ബോർഡ്","AI ചാറ്റ്","എഴുത്ത്","കോഡിംഗ്","പഠനം","വിവർത്തനം","PDF","ഫോട്ടോ","വീഡിയോ","ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക","ജനപ്രിയ ഉപകരണങ്ങൾ","ദ്രുത കമാൻഡുകൾ","കമാൻഡുകൾ തിരയുക...","അയയ്ക്കുക","സൃഷ്ടിക്കുക","AI ചാറ്റ് ആരംഭിക്കുക","AI അഭ്യർത്ഥനകൾ","ഉപകരണങ്ങൾ","സേവ് ചെയ്തവ","ഫലം"],
+  or:["ଡ୍ୟାସବୋର୍ଡ","AI ଚାଟ୍","ଲେଖା","କୋଡିଂ","ପାଠପଢ଼ା","ଅନୁବାଦ","PDF","ଫଟୋ","ଭିଡିଓ","ଆପ୍ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ","ଲୋକପ୍ରିୟ ଟୁଲ୍","ଦ୍ରୁତ କମାଣ୍ଡ","କମାଣ୍ଡ ଖୋଜନ୍ତୁ...","ପଠାନ୍ତୁ","ତିଆରି କରନ୍ତୁ","AI ଚାଟ୍ ଆରମ୍ଭ କରନ୍ତୁ","AI ଅନୁରୋଧ","ଟୁଲ୍","ସେଭ୍ ହୋଇଥିବା","ଫଳାଫଳ"],
+  ne:["ड्यासबोर्ड","AI च्याट","लेखन","कोडिङ","अध्ययन","अनुवाद","PDF","फोटो","भिडियो","एप इन्स्टल गर्नुहोस्","लोकप्रिय उपकरण","छिटो कमान्ड","कमान्ड खोज्नुहोस्...","पठाउनुहोस्","बनाउनुहोस्","AI च्याट सुरु गर्नुहोस्","AI अनुरोध","उपकरण","सुरक्षित सामग्री","नतिजा"],
+  es:["Panel","Chat con IA","Redacción","Programación","Estudio","Traducir","PDF","Foto","Vídeo","Instalar app","Herramientas populares","Comandos rápidos","Buscar comandos...","Enviar","Generar","Iniciar chat IA","Solicitudes IA","Herramientas","Elementos guardados","Resultado"],
+  fr:["Tableau de bord","Chat IA","Rédaction","Programmation","Études","Traduire","PDF","Photo","Vidéo","Installer l’application","Outils populaires","Commandes rapides","Rechercher une commande...","Envoyer","Générer","Démarrer le chat IA","Requêtes IA","Outils","Éléments enregistrés","Résultat"],
+  de:["Übersicht","KI-Chat","Schreiben","Programmieren","Lernen","Übersetzen","PDF","Foto","Video","App installieren","Beliebte Tools","Schnellbefehle","Befehle suchen...","Senden","Erstellen","KI-Chat starten","KI-Anfragen","Tools","Gespeicherte Elemente","Ergebnis"],
+  ar:["لوحة التحكم","محادثة الذكاء الاصطناعي","الكتابة","البرمجة","الدراسة","ترجمة","PDF","صورة","فيديو","تثبيت التطبيق","أدوات شائعة","أوامر سريعة","ابحث عن أمر...","إرسال","إنشاء","ابدأ محادثة الذكاء الاصطناعي","طلبات الذكاء الاصطناعي","أدوات","العناصر المحفوظة","النتيجة"],
+  ja:["ダッシュボード","AIチャット","文章作成","コーディング","学習","翻訳","PDF","写真","動画","アプリをインストール","人気のツール","クイックコマンド","コマンドを検索...","送信","生成","AIチャットを開始","AIリクエスト","ツール","保存済み","結果"],
+  ko:["대시보드","AI 채팅","글쓰기","코딩","학습","번역","PDF","사진","동영상","앱 설치","인기 도구","빠른 명령","명령 검색...","보내기","생성","AI 채팅 시작","AI 요청","도구","저장된 항목","결과"]
+};
+const langSelect=$("#language");
+LANGUAGES.forEach(([code,name])=>langSelect.add(new Option(name,code)));
+const targetSelect=$("#targetLang");
+LANGUAGES.forEach(([code,name])=>targetSelect.add(new Option(name,code)));
+const storedLanguage=localStorage.getItem("qyvoraLanguage");
+let appLanguage=LANGUAGES.some(x=>x[0]===storedLanguage)?storedLanguage:"hinglish";
+function applyLanguage(){
+  const words=UI_WORDS[appLanguage]||UI_WORDS.hinglish;
+  const map=Object.fromEntries(UI_KEYS.map((key,i)=>[key,words[i]]));
+  const aliases={studyMath:"study",translator:"translate",pdfSummary:"pdf",photoEditor:"photo",videoEditor:"video",readPdf:"pdf",saveJpg:"photo",translateAction:"translate",explain:"study",explainFix:"coding",writePrompt:"writer",chatPlaceholder:"chat"};
+  $$("[data-i18n]").forEach(el=>{if(!el.dataset.defaultText)el.dataset.defaultText=el.textContent;el.textContent=map[el.dataset.i18n]||map[aliases[el.dataset.i18n]]||el.dataset.defaultText});
+  $$("[data-i18n-placeholder]").forEach(el=>{if(!el.dataset.defaultPlaceholder)el.dataset.defaultPlaceholder=el.placeholder;const key=el.dataset.i18nPlaceholder;el.placeholder=key==="search"?map.search:el.dataset.defaultPlaceholder});
+  $("#commandSearch").setAttribute("aria-label",map.search);
+  langSelect.value=appLanguage;
+  targetSelect.value=LANGUAGES.find(x=>x[0]===appLanguage)?.[0]||"en";
+  document.documentElement.lang=appLanguage==="hinglish"?"hi-Latn":appLanguage;
+  document.documentElement.dir=["ur","ar"].includes(appLanguage)?"rtl":"ltr";
+  const hour=new Date().getHours(),greeting=hour<12?"Good morning!":hour<17?"Good afternoon!":"Good evening!";
+  $("#greeting").textContent=appLanguage==="hi"?"स्वागत है!":appLanguage==="es"?"¡Bienvenido a QYVORA!":appLanguage==="fr"?"Bienvenue sur QYVORA !":appLanguage==="de"?"Willkommen bei QYVORA!":appLanguage==="ja"?"QYVORAへようこそ":appLanguage==="ko"?"QYVORA에 오신 것을 환영합니다":greeting;
+}
+langSelect.onchange=()=>{appLanguage=langSelect.value;localStorage.setItem("qyvoraLanguage",appLanguage);applyLanguage()};
+applyLanguage();
+let deferredPrompt=null, requestCount=+localStorage.getItem("qyvoraRequests")||0, saved=+localStorage.getItem("qyvoraSaved")||0;
+$("#requestCount").textContent=requestCount;$("#savedCount").textContent=saved;
+const dateLocale=appLanguage==="hinglish"?"hi-IN":appLanguage;
+$("#today").textContent=new Date().toLocaleDateString(dateLocale,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+function openView(id){$$(".workspace").forEach(v=>v.classList.toggle("active",v.id===id));$$("aside button[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===id));history.replaceState(null,"","#"+id)}
+$$("[data-view]").forEach(b=>b.onclick=()=>openView(b.dataset.view));$$("[data-open]").forEach(b=>b.onclick=()=>openView(b.dataset.open));
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2200)}
+function setTheme(theme){document.documentElement.dataset.theme=theme;$("#theme").value=theme;localStorage.setItem("qyvoraTheme",theme)}
+const savedTheme=localStorage.getItem("qyvoraTheme")||"light";setTheme(savedTheme);$("#theme").onchange=e=>setTheme(e.target.value);$("#themeIcon").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e});
+$("#install").onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;return}const ua=navigator.userAgent;if(/iphone|ipad|ipod/i.test(ua))return toast("Safari Share menu → Add to Home Screen chunein.");if(/android/i.test(ua))return toast("Chrome ⋮ menu → Install app ya Add to Home screen chunein.");if(window.matchMedia("(display-mode: standalone)").matches)return toast("QYVORA pehle se installed hai.");toast("Browser menu se Install app / Add to Home Screen chunein.")};
+function countRequest(){requestCount++;localStorage.setItem("qyvoraRequests",requestCount);$("#requestCount").textContent=requestCount}
+function saveCount(){saved++;localStorage.setItem("qyvoraSaved",saved);$("#savedCount").textContent=saved}
+function addMessage(text,type){const d=document.createElement("div");d.className="message "+type;d.textContent=text;$("#messages").append(d);$("#messages").scrollTop=$("#messages").scrollHeight;return d}
+async function onlineAnswer(prompt,kind){if(window.ai?.languageModel){try{const language=kind==="translate"?(LANGUAGES.find(x=>x[0]===$("#targetLang").value)?.[2]||"English"):(LANGUAGES.find(x=>x[0]===appLanguage)?.[2]||"Hinglish");const session=await window.ai.languageModel.create({systemPrompt:`You are QYVORA, a helpful assistant. Respond in ${language}, while honoring any specific translation target requested by the user.`});return await session.prompt(prompt+`\n\n${kind==="translate"?"Return the translation in "+language+".":"Reply in "+language+"."}`)}catch(e){}}return fallbackAnswer(prompt,kind)}
+function fallbackAnswer(prompt,kind){const text=prompt.trim();if(kind==="translate")return "Translation service ke liye API ya browser AI connection add karein.\n\nText: "+text;if(kind==="writer")return "Draft:\n\nSubject: "+text+"\n\nNamaste,\n\n"+text+" ke baare mein main aapko ek clear aur professional response de raha hoon. Kripya apni requirements ke hisaab se is draft ko personalize karein.\n\nDhanyavaad,";if(kind==="coding")return "Code review:\n1. Input aur edge cases verify karein.\n2. Variables aur function boundaries check karein.\n3. Error handling aur type safety add karein.\n4. Small test cases se result verify karein.\n\nError/code:\n"+text;if(kind==="study")return "Simple explanation:\n\n• Pehle concept ko basics se samjhein.\n• Formulas ya rules ko step-by-step apply karein.\n• Har step ka result verify karein.\n• Ek similar example solve karein.\n\nAapka sawaal:\n"+text;return "Aapne poocha: "+text+"\n\nMain QYVORA hoon. AI API connect hone ke baad main detailed, contextual jawab de sakta hoon."}
+async function sendChat(){const input=$("#chatInput"),text=input.value.trim();if(!text)return;addMessage(text,"user");input.value="";const waiting=addMessage("Soch raha hoon...","ai");countRequest();const answer=await onlineAnswer(text,"chat");waiting.textContent=answer;saveCount()}
+$("#chatSend").onclick=sendChat;$("#chatInput").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventEvent?.();e.preventDefault();sendChat()}};
+$$("[data-generate]").forEach(b=>b.onclick=async()=>{const kind=b.dataset.generate,input=$("#"+kind+"Input"),out=$("#"+kind+"Output");if(!input?.value.trim())return toast("Pehle text likhiye.");countRequest();out.textContent="Soch raha hoon...";let prompt=input.value.trim();if(kind==="translate"){const target=LANGUAGES.find(x=>x[0]===$("#targetLang").value)?.[2]||"English";prompt+="\nTranslate this into "+target+"."}const answer=await onlineAnswer(prompt,kind);out.textContent=answer;saveCount()});
+
+const commandList=[
+ ["Chat","Kisi bhi sawaal ka jawab","chat","chatInput","Mujhe is sawaal ka jawab aasan Hinglish mein do: "],
+ ["Chat","Daily to-do list","chat","chatInput","Mere aaj ke kaamon ke liye priority ke saath ek practical to-do list banao: "],
+ ["Chat","Interview practice","chat","chatInput","Is role ke liye 5 interview questions poochho aur har ek ke sample jawab do: "],
+ ["Chat","Travel plan banayein","chat","chatInput","Mere liye destination, budget aur din ke hisaab se travel itinerary banao: "],
+ ["Chat","Recipe sujhaayein","chat","chatInput","Mere paas ye ingredients hain. Inse ek aasan recipe batao: "],
+ ["Likhai","Professional email likhein","writer","writerInput","Is vishay par professional email likho: "],
+ ["Likhai","Chhutti ki application","writer","writerInput","Mere liye chhutti ki application likho. Wajah aur dates: "],
+ ["Likhai","Resume ka draft","writer","writerInput","Meri details ke aadhar par ek professional resume draft banao: "],
+ ["Likhai","Cover letter","writer","writerInput","Is job aur meri experience details ke liye tailored cover letter likho: "],
+ ["Likhai","Social media post","writer","writerInput","Is topic par engaging social media post aur relevant hashtags likho: "],
+ ["Likhai","Product description","writer","writerInput","Is product ke liye clear, attractive product description likho: "],
+ ["Likhai","Text ka summary","writer","writerInput","Is text ka short summary aur main points banao: "],
+ ["Likhai","Grammar aur spelling sudharein","writer","writerInput","Is text ki grammar, spelling aur clarity sudharo: "],
+ ["Padhai","Topic aasan bhasha mein","study","studyInput","Is topic ko beginner ke liye examples ke saath samjhao: "],
+ ["Padhai","Short notes banayein","study","studyInput","Is topic ke exam-ready short notes aur key points banao: "],
+ ["Padhai","Quiz banayein","study","studyInput","Is topic par 10 MCQ quiz banao aur aakhir mein answer key do: "],
+ ["Padhai","7 din ka study plan","study","studyInput","Mere liye 7 din ka practical study plan banao. Subjects/time: "],
+ ["Padhai","Flashcards banayein","study","studyInput","Is topic ke liye question-answer flashcards banao: "],
+ ["Padhai","Exam revision guide","study","studyInput","Is topic ke liye exam revision guide, key definitions aur common mistakes banao: "],
+ ["Padhai","Essay ka outline","study","studyInput","Is topic par essay ka structured outline aur mukhya tark banao: "],
+ ["Math","Math step by step solve karein","study","studyInput","Is maths problem ko har step samjha kar solve karo: "],
+ ["Coding","Python code likhein","coding","codeInput","Python mein clean, commented code likho jo ye kaam kare: "],
+ ["Coding","JavaScript code likhein","coding","codeInput","JavaScript mein readable code likho jo ye kaam kare; example bhi do: "],
+ ["Coding","SQL query banayein","coding","codeInput","Is database task ke liye SQL query likho aur query samjhao. Tables/columns: "],
+ ["Coding","Code/error debug karein","coding","codeInput","Is code/error ko debug karo, root cause aur fixed code samjhao: "],
+ ["Coding","Code ko line by line samjhein","coding","codeInput","Is code ko beginner-friendly line-by-line samjhao: "],
+ ["Coding","Unit tests likhein","coding","codeInput","Is code ke liye edge cases samet unit tests likho: "],
+ ["Coding","Code optimize karein","coding","codeInput","Is code ko readability aur performance ke liye improve karo: "],
+ ["Bhasha","Hindi mein translate karein","translate","translateInput",""],
+ ["Bhasha","English mein translate karein","translate","translateInput",""]
+];
+function renderCommands(){const q=$("#commandSearch").value.trim().toLowerCase(),root=$("#commands");root.textContent="";commandList.filter(c=>c.join(" ").toLowerCase().includes(q)).forEach(([group,title,view,input,prompt])=>{const b=document.createElement("button"),small=document.createElement("small");b.className="command";b.textContent=title;small.textContent=group;b.append(small);b.onclick=()=>{openView(view);const field=$("#"+input);field.value=prompt;if(view==="translate")$("#targetLang").value=title.includes("English")?"English":"Hindi";field.focus()};root.append(b)})}
+$("#commandSearch").oninput=renderCommands;renderCommands();
+
+if(location.hash&&$(location.hash.slice(1)))openView(location.hash.slice(1));
+$("#pdfRun").onclick=async()=>{const file=$("#pdfFile").files[0];if(!file)return toast("Pehle PDF chuniye.");countRequest();$("#pdfOutput").textContent="PDF load ho rahi hai...";try{const array=await file.arrayBuffer();const bytes=new Uint8Array(array);let text="";for(let i=0;i<bytes.length;i++){if(bytes[i]>31&&bytes[i]<127)text+=String.fromCharCode(bytes[i])}text=text.replace(/[^\\x20-\\x7E\\n]/g," ").replace(/\\s+/g," ").slice(0,5000);$("#pdfOutput").textContent=text?await onlineAnswer("Summarise this PDF text in Hinglish with key points:\\n"+text,"pdf"):"PDF text browser se extract nahi hua. Local PDF reader/API connect karein.";saveCount()}catch(e){$("#pdfOutput").textContent="PDF read nahi hui: "+e.message}};
+
+let photo=null,rotation=0;
+const canvas=$("#photoCanvas"),ctx=canvas.getContext("2d");
+function drawPhoto(){if(!photo)return;canvas.width=photo.width;canvas.height=photo.height;ctx.save();ctx.clearRect(0,0,canvas.width,canvas.height);ctx.filter=`brightness(${$("#brightness").value}%) contrast(${$("#contrast").value}%)`;ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(rotation*Math.PI/180);ctx.drawImage(photo,-photo.width/2,-photo.height/2);ctx.restore()}
+$("#photoFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;photo=await createImageBitmap(file);rotation=0;drawPhoto()};
+["#brightness","#contrast"].forEach(s=>$(s).oninput=drawPhoto);$("#rotate").onclick=()=>{rotation=(rotation+90)%360;drawPhoto()};
+$("#downloadPhoto").onclick=()=>{if(!photo)return toast("Pehle photo chuniye.");canvas.toBlob(blob=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="qyvora-photo.jpg";a.click();saveCount()},"image/jpeg",.92)};
+$("#videoFile").onchange=e=>{const file=e.target.files[0];if(file)$("#videoPreview").src=URL.createObjectURL(file)};
+$("#previewTrim").onclick=()=>{const v=$("#videoPreview"),start=+$("#startTime").value,end=+$("#endTime").value;if(!v.src)return toast("Pehle video chuniye.");v.currentTime=start;v.playbackRate=+$("#videoSpeed").value;v.play();v.ontimeupdate=()=>{if(v.currentTime>=end)v.pause()}};
+if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body>
+</html>
